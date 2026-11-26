@@ -17,7 +17,7 @@
                 @endforeach
                 <input type="hidden" name="harga_tampil" value="{{ $harga }}">
                 <button type="submit" class="tombol tombol-utama disabled:cursor-not-allowed disabled:opacity-50" @disabled($peringatan !== null)>Konfirmasi reservasi</button>
-                <a class="tombol tombol-putih" href="{{ $tautanKatalog }}">Pilih slot lain</a>
+                <a class="tombol tombol-putih" href="{{ $tautanKatalog }}#cek-jadwal">Pilih slot lain</a>
             </form>
         </section>
     </div>

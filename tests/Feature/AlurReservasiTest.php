@@ -25,9 +25,12 @@ class AlurReservasiTest extends TestCase
 
     public function test_pengunjung_bisa_melihat_katalog_dan_mengecek_ruangan(): void
     {
-        $this->get(route('home'))->assertOk()->assertSee('Reservasi Ruangan');
+        $this->get(route('home'))->assertOk()->assertSeeInOrder([
+            'Reservasi Ruangan', 'Tipe ruangan dengan fasilitasnya', 'Pilih jadwal',
+        ]);
         $this->get(route('katalog'))->assertOk()->assertSeeInOrder([
-            'Duo Booth', 'Co-op Room', 'Co-op Plus', 'Squad Room', 'Next-Gen Lounge', 'Cinema Lounge', 'Boss Level VR',
+            'Tipe ruangan dengan fasilitasnya', 'Duo Booth', 'Co-op Room', 'Co-op Plus', 'Squad Room',
+            'Next-Gen Lounge', 'Cinema Lounge', 'Boss Level VR', 'Pilih jadwal',
         ]);
         $this->get(route('katalog.tersedia', $this->jadwal()))->assertOk()->assertSee('Squad Room 1')->assertSee('Squad Room 2');
         $this->get($this->konfirmasi())->assertRedirect(route('login'));

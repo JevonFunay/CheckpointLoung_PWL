@@ -27,5 +27,5 @@
             </ul>
         @endif
     </section>
-    <a class="tombol tombol-putih mt-5" href="{{ route('katalog', ['tanggal' => $hariOperasional->toDateString()]) }}">Buka jadwal ruangan</a>
+    <a class="tombol tombol-putih mt-5" href="{{ route('katalog', ['tanggal' => $hariOperasional->toDateString()]) }}#cek-jadwal">Buka jadwal ruangan</a>
 @endsection

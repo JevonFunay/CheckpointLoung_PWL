@@ -18,10 +18,8 @@
         <h1 class="judul-halaman">Katalog Ruangan</h1>
     @endif
 
-    @include('katalog.jadwal')
-
-    <section class="mt-10 sm:mt-12" aria-labelledby="judul-tipe">
-        <h2 id="judul-tipe" class="judul-bagian">Pilihan tipe ruangan</h2>
+    <section class="mt-8 sm:mt-10" aria-labelledby="judul-tipe">
+        <h2 id="judul-tipe" class="judul-bagian">Tipe ruangan dengan fasilitasnya</h2>
         <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             @forelse ($tipeRuangan as $tipe)
                 <article class="panel flex flex-col p-5 sm:p-6">
@@ -43,4 +41,6 @@
             @endforelse
         </div>
     </section>
+
+    @include('katalog.jadwal')
 @endsection

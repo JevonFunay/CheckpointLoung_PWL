@@ -1,5 +1,9 @@
-<section id="cek-jadwal" class="panel mt-6 min-w-0 scroll-mt-5" aria-labelledby="tanggal-jadwal">
+<section id="cek-jadwal" class="panel mt-10 min-w-0 scroll-mt-5 sm:mt-12" aria-labelledby="judul-jadwal">
     <div class="flex flex-wrap items-center justify-between gap-3 p-5 sm:px-7">
+        <div>
+            <h2 id="judul-jadwal" class="judul-bagian">Pilih jadwal</h2>
+            <p class="mt-1 text-sm text-slate-600">Buka 07:00–03:00 WIB hari berikutnya. Klik slot tersedia untuk memesan.</p>
+        </div>
         <nav aria-label="Pilih hari reservasi" class="flex flex-wrap gap-2">
             @foreach ($pilihanTanggal as $label => $tanggal)
                 <a @class(['tombol', 'tombol-utama' => $hari->toDateString() === $tanggal, 'tombol-putih' => $hari->toDateString() !== $tanggal])
@@ -7,7 +11,6 @@
                    href="{{ route('katalog', ['tanggal' => $tanggal]) }}#cek-jadwal">{{ $label }}</a>
             @endforeach
         </nav>
-        <p class="text-sm text-slate-600">Buka 07:00–03:00 WIB hari berikutnya. Klik slot tersedia untuk memesan.</p>
     </div>
 
     <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y border-slate-200 bg-slate-50 px-5 py-3 sm:px-7">
