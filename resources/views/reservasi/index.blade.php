@@ -16,13 +16,17 @@
             @foreach ($daftar as $reservasi)
                 <li class="grid items-center gap-3 p-5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-[1.15fr_1.3fr_0.8fr_auto]">
                     <div>
-                        <p class="font-bold">{{ $reservasi->ruangan->kode }} <span class="font-normal text-slate-600">· {{ $reservasi->ruangan->tipeRuangan->nama }}</span></p>
+                        <p class="font-bold">{{ $reservasi->ruangan->namaTampilan($admin) }}</p>
                         @if ($admin)
                             <p class="mt-0.5 break-words text-sm text-slate-600">{{ $reservasi->pelanggan->name }}</p>
                         @endif
                     </div>
                     <p class="text-sm text-slate-700">
-                        {{ $reservasi->mulai->format('d/m/Y, H:i') }}–{{ $reservasi->selesai->format($reservasi->mulai->isSameDay($reservasi->selesai) ? 'H:i' : 'd/m/Y, H:i') }} WIB
+                        <span class="block">{{ $reservasi->mulai->format('d/m/Y') }}</span>
+                        {{ $reservasi->mulai->format('H:i') }} - {{ $reservasi->selesai->format('H:i') }} WIB
+                        @unless ($reservasi->mulai->isSameDay($reservasi->selesai))
+                            <span class="block">Selesai {{ $reservasi->selesai->format('d/m/Y') }}</span>
+                        @endunless
                     </p>
                     <p class="flex flex-wrap items-center gap-2 text-sm font-semibold">
                         Rp{{ number_format($reservasi->total_harga, 0, ',', '.') }}

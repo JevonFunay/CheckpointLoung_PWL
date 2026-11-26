@@ -16,7 +16,6 @@
                 @if ($punyaRiwayat)
                     <p class="text-sm text-slate-600">Kode dan tipe tetap mengikuti riwayat reservasi. Pilih Nonaktif untuk menutup pemesanan baru.</p>
                 @endif
-                <x-kolom name="kode" label="Kode ruangan" :value="$ruangan->kode" placeholder="Contoh SQ-03" maxlength="20" :readonly="$punyaRiwayat" required />
                 <div>
                     <label for="tipe_ruangan_id" class="label">Tipe ruangan</label>
                     @php($tipeTerpilih = $punyaRiwayat ? $ruangan->tipe_ruangan_id : old('tipe_ruangan_id', $ruangan->tipe_ruangan_id))
@@ -30,6 +29,7 @@
                         @endforeach
                     </select>
                 </div>
+                <x-kolom name="kode" label="Kode ruangan" :value="$ruangan->kode" placeholder="Contoh SQ-03" maxlength="20" :readonly="$punyaRiwayat" required />
                 <div>
                     <label for="aktif" class="label">Status ruangan</label>
                     <select id="aktif" name="aktif" class="isian" required>

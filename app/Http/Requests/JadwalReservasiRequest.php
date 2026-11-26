@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\JadwalRuangan;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
@@ -10,33 +11,54 @@ class JadwalReservasiRequest extends FormRequest
 {
     protected $redirectRoute = 'katalog';
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->routeIs('reservasi.konfirmasi')) {
+            $this->mergeIfMissing(['durasi' => 1]);
+        }
+    }
+
     public function rules(): array
     {
         return [
             'tanggal' => ['required', 'date_format:Y-m-d'],
             'jam_mulai' => ['required', 'date_format:H:i'],
-            'durasi' => ['required', 'integer', 'min:1'],
+            'durasi' => JadwalRuangan::aturanDurasi(),
         ];
     }
 
     /** @return array{CarbonImmutable, CarbonImmutable, int} */
-    public function jadwal(): array
+    public function jadwal(bool $cekJamTutup = true): array
     {
         $data = $this->validated();
         $mulai = CarbonImmutable::createFromFormat('!Y-m-d H:i', $data['tanggal'].' '.$data['jam_mulai'], config('app.timezone'));
-        $durasi = (int) $data['durasi'];
+        $durasiMenit = (int) ((float) $data['durasi'] * 60);
 
         if (! $mulai->isFuture()) {
             throw ValidationException::withMessages(['jam_mulai' => 'Pilih tanggal dan jam mulai yang masih akan datang.'])
                 ->redirectTo(route('katalog'));
         }
 
-        $batasWaktu = CarbonImmutable::parse('9999-12-31 23:59:59', config('app.timezone'));
-        if ($durasi > (int) $mulai->diffInHours($batasWaktu)) {
-            throw ValidationException::withMessages(['durasi' => 'Durasi terlalu panjang untuk tanggal yang dipilih.'])
+        $tanggalOperasional = JadwalRuangan::tanggalOperasional($mulai);
+        $sekarang = CarbonImmutable::now($mulai->timezone);
+        if ($tanggalOperasional->greaterThan(JadwalRuangan::tanggalTerakhirPemesanan($sekarang))) {
+            throw ValidationException::withMessages(['tanggal' => 'Reservasi hanya tersedia sampai lusa.'])
                 ->redirectTo(route('katalog'));
         }
 
-        return [$mulai, $mulai->addHours($durasi), $durasi];
+        $tutup = JadwalRuangan::tutup($tanggalOperasional);
+        if ($mulai->lessThan(JadwalRuangan::buka($tanggalOperasional)) || $mulai->greaterThanOrEqualTo($tutup)) {
+            throw ValidationException::withMessages(['jam_mulai' => 'Ruangan buka pukul 07:00 sampai 03:00 WIB hari berikutnya.'])
+                ->redirectTo(route('katalog'));
+        }
+
+        $selesai = $mulai->addMinutes($durasiMenit);
+        if ($cekJamTutup) {
+            if ($pesan = JadwalRuangan::pesanJikaLewatJamTutup($mulai, $selesai)) {
+                throw ValidationException::withMessages(['durasi' => $pesan])->redirectTo(route('katalog'));
+            }
+        }
+
+        return [$mulai, $selesai, $durasiMenit];
     }
 }

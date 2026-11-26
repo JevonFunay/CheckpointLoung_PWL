@@ -26,4 +26,19 @@ class Ruangan extends Model
     {
         return $this->hasMany(Reservasi::class);
     }
+
+    public function namaTampilan(bool $admin = false): string
+    {
+        $nama = $this->tipeRuangan->nama;
+        if ($admin) {
+            return $nama.' '.$this->kode;
+        }
+
+        $ruanganSetipe = $this->tipeRuangan->ruangan;
+        if ($ruanganSetipe->count() === 1) {
+            return $nama;
+        }
+
+        return $nama.' '.$ruanganSetipe->where('id', '<=', $this->id)->count();
+    }
 }

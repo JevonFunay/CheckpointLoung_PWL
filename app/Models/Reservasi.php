@@ -48,4 +48,9 @@ class Reservasi extends Model
     {
         return $this->status === self::DIPESAN && $this->mulai->isFuture();
     }
+
+    public static function hitungTotal(int $hargaPerJam, int $durasiMenit): int
+    {
+        return intdiv($hargaPerJam * $durasiMenit + 30, 60);
+    }
 }

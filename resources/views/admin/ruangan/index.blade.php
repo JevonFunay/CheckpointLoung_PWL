@@ -10,8 +10,8 @@
         <table class="tabel">
             <thead>
                 <tr>
-                    <th scope="col">Kode</th>
                     <th scope="col">Tipe ruangan</th>
+                    <th scope="col">Kode</th>
                     <th scope="col">Status</th>
                     <th scope="col" class="whitespace-nowrap">Jumlah reservasi</th>
                     <th scope="col">Aksi</th>
@@ -20,8 +20,8 @@
             <tbody>
                 @forelse ($daftar as $ruangan)
                     <tr>
-                        <th scope="row" class="whitespace-nowrap text-base font-semibold">{{ $ruangan->kode }}</th>
-                        <td>{{ $ruangan->tipeRuangan->nama }}</td>
+                        <th scope="row" class="text-base font-semibold">{{ $ruangan->tipeRuangan->nama }}</th>
+                        <td class="whitespace-nowrap">{{ $ruangan->kode }}</td>
                         <td><span @class(['lencana', 'lencana-aktif' => $ruangan->aktif, 'lencana-nonaktif' => ! $ruangan->aktif])>{{ $ruangan->aktif ? 'Aktif' : 'Nonaktif' }}</span></td>
                         <td>{{ $ruangan->reservasi_count }}</td>
                         <td>

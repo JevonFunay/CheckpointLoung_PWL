@@ -7,9 +7,9 @@ use App\Http\Requests\PenyaringJadwalRequest;
 use App\Models\Reservasi;
 use App\Models\Ruangan;
 use App\Models\TipeRuangan;
+use App\Support\JadwalRuangan;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class KatalogController extends Controller
@@ -26,9 +26,9 @@ class KatalogController extends Controller
 
     public function tersedia(JadwalReservasiRequest $request): View
     {
-        [$mulai, $selesai, $durasi] = $request->jadwal();
+        [$mulai, $selesai, $durasiMenit] = $request->jadwal();
 
-        $ruanganTersedia = Ruangan::with('tipeRuangan')
+        $ruanganTersedia = Ruangan::with('tipeRuangan.ruangan:id,tipe_ruangan_id')
             ->where('aktif', true)
             ->whereDoesntHave('reservasi', fn ($query) => $query->bentrok($mulai, $selesai))
             ->orderBy('tipe_ruangan_id')->orderBy('kode')->get();
@@ -38,7 +38,8 @@ class KatalogController extends Controller
             'jadwal' => $request->validated(),
             'mulai' => $mulai,
             'selesai' => $selesai,
-            'durasi' => $durasi,
+            'durasiMenit' => $durasiMenit,
+            'hariOperasional' => JadwalRuangan::tanggalOperasional($mulai),
         ]);
     }
 
@@ -46,47 +47,72 @@ class KatalogController extends Controller
     {
         $filter = $request->validated();
         $sekarang = CarbonImmutable::now(config('app.timezone'));
-        $hari = CarbonImmutable::parse($filter['tanggal'] ?? $sekarang->toDateString(), $sekarang->timezone);
-        $durasi = (int) ($filter['durasi'] ?? 1);
+        $hariBerjalan = JadwalRuangan::tanggalOperasional($sekarang);
+        $hari = isset($filter['tanggal']) ? CarbonImmutable::parse($filter['tanggal'], $sekarang->timezone) : $hariBerjalan;
         $tipeTerpilih = isset($filter['tipe_ruangan_id']) ? (int) $filter['tipe_ruangan_id'] : null;
-        $batas = CarbonImmutable::parse('9999-12-31 23:59:59', $sekarang->timezone);
+        $buka = JadwalRuangan::buka($hari);
+        $tutup = JadwalRuangan::tutup($hari);
 
-        if ($durasi > (int) $hari->diffInHours($batas)) {
-            throw ValidationException::withMessages(['durasi' => 'Durasi terlalu panjang untuk tanggal yang dipilih.'])
-                ->redirectTo(route('katalog'));
-        }
-
-        $ruangan = Ruangan::with('tipeRuangan')->where('aktif', true)
+        $ruangan = Ruangan::with('tipeRuangan.ruangan:id,tipe_ruangan_id')->where('aktif', true)
+            ->with(['reservasi' => fn ($query) => $query->bentrok($buka, $tutup)
+                ->select(['ruangan_id', 'mulai', 'selesai'])->orderBy('mulai')])
             ->when($tipeTerpilih, fn ($query) => $query->where('tipe_ruangan_id', $tipeTerpilih))
             ->orderBy('tipe_ruangan_id')->orderBy('kode')->get();
 
-        if ($ruangan->isNotEmpty()) {
-            $akhirJadwal = $hari->setTime(23, 30)->addHours($durasi);
-            // Ambil semua reservasi aktif yang bisa memengaruhi jadwal dalam satu kueri.
-            $ruangan->load(['reservasi' => fn ($query) => $query->bentrok($hari, $akhirJadwal->min($batas))
-                ->select(['ruangan_id', 'mulai', 'selesai'])]);
-        }
+        $admin = $request->user()?->role === 'admin';
+        $namaRuangan = $ruangan->mapWithKeys(fn (Ruangan $ruang) => [$ruang->id => $ruang->namaTampilan($admin)]);
+        $slot = $this->susunSlot($ruangan, $buka, $tutup, $sekarang);
 
-        $slot = [];
-        $awalPeriode = [];
-        for ($menit = 0; $menit < 24 * 60; $menit += 30) {
-            $mulai = $hari->addMinutes($menit);
-            $selesai = $mulai->addHours($durasi);
-            if ($mulai->lessThanOrEqualTo($sekarang) || $selesai->greaterThan($batas)) {
-                continue;
-            }
-
-            $terisi = $ruangan->mapWithKeys(fn (Ruangan $ruang) => [
-                $ruang->id => $ruang->reservasi->contains(fn (Reservasi $pesanan) => $pesanan->tumpangTindih($mulai, $selesai)),
-            ]);
-            $slot[] = compact('mulai', 'selesai', 'terisi');
-            $awalPeriode[intdiv($mulai->hour, 6)] ??= $mulai->format('Hi');
+        $pilihanTanggal = [
+            'Hari Ini' => $sekarang->toDateString(),
+            'Besok' => $sekarang->addDay()->toDateString(),
+            'Lusa' => JadwalRuangan::tanggalTerakhirPemesanan($sekarang)->toDateString(),
+        ];
+        if (! $hariBerjalan->isSameDay($sekarang)) {
+            $pilihanTanggal = ['Jadwal Semalam' => $hariBerjalan->toDateString(), ...$pilihanTanggal];
         }
 
         return view('katalog.index', [
             'tipeRuangan' => $this->daftarTipe(),
-            ...compact('beranda', 'hari', 'durasi', 'tipeTerpilih', 'ruangan', 'slot', 'awalPeriode'),
+            ...compact('beranda', 'hari', 'pilihanTanggal', 'ruangan', 'namaRuangan', 'slot', 'admin'),
         ]);
+    }
+
+    private function susunSlot(Collection $ruangan, CarbonImmutable $buka, CarbonImmutable $tutup, CarbonImmutable $sekarang): array
+    {
+        $jamMulai = [];
+        for ($jam = $buka; $jam->lessThan($tutup); $jam = $jam->addHour()) {
+            $jamMulai[$jam->timestamp] = $jam;
+        }
+
+        // Tambahkan jam mulai saat ruangan kembali kosong di sela jam bulat.
+        $ruanganTambahan = [];
+        foreach ($ruangan as $ruang) {
+            foreach ($ruang->reservasi as $reservasi) {
+                $akhir = $reservasi->selesai;
+                if ($akhir->minute !== 0 && $akhir->greaterThan($buka) && $akhir->lessThan($tutup)) {
+                    $jamMulai[$akhir->timestamp] = $akhir;
+                    $ruanganTambahan[$akhir->timestamp][$ruang->id] = true;
+                }
+            }
+        }
+        ksort($jamMulai);
+
+        $slot = [];
+        foreach ($jamMulai as $timestamp => $mulai) {
+            $selesai = $mulai->addHour();
+            if ($mulai->lessThanOrEqualTo($sekarang) || $selesai->greaterThan($tutup)) {
+                continue;
+            }
+
+            $terisi = $ruangan->mapWithKeys(fn (Ruangan $ruang) => [
+                $ruang->id => $ruang->reservasi->first(fn (Reservasi $pesanan) => $pesanan->tumpangTindih($mulai, $selesai)),
+            ]);
+            $tambahan = $ruanganTambahan[$timestamp] ?? null;
+            $slot[] = compact('mulai', 'selesai', 'terisi', 'tambahan');
+        }
+
+        return $slot;
     }
 
     private function daftarTipe(): Collection

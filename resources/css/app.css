@@ -30,15 +30,12 @@
     .tabel tbody { @apply divide-y divide-slate-100; }
     .tabel th, .tabel td { @apply px-4 py-3.5; }
     .jadwal-ruangan { @apply border-separate border-spacing-0; }
-    .jadwal-ruangan th, .jadwal-ruangan td { @apply border-b border-r border-slate-200 px-3 py-2; }
+    .jadwal-ruangan th, .jadwal-ruangan td { @apply border-b border-r border-slate-200 px-2 py-2 xl:px-3; }
     .jadwal-ruangan thead th { @apply sticky top-0 z-20 bg-slate-100 py-3 text-slate-700; }
-    .jadwal-ruangan .kolom-jam { @apply sticky left-0 z-10 bg-white; }
-    .jadwal-ruangan thead .kolom-jam { @apply z-30 bg-slate-100; }
     .jadwal-ruangan tbody tr:nth-child(even) :is(th, td) { @apply bg-slate-50; }
-    .jadwal-ruangan tr[id] { @apply scroll-mt-24; }
     .jadwal-ruangan th:last-child, .jadwal-ruangan td:last-child { @apply border-r-0; }
-    .jadwal-ruangan tbody tr:last-child :is(th, td) { @apply border-b-0; }
-    .slot-jadwal { @apply flex min-h-10 items-center justify-center whitespace-nowrap rounded-md border px-2 py-1 font-semibold; }
+    .jadwal-ruangan:last-child tbody tr:last-child :is(th, td) { @apply border-b-0; }
+    .slot-jadwal { @apply flex min-h-10 flex-col items-center justify-center rounded-md border px-1.5 py-1 text-center text-sm font-semibold; }
     .slot-tersedia { @apply border-emerald-200 bg-emerald-50 text-emerald-800; }
     a.slot-tersedia { @apply transition-colors hover:border-emerald-700 hover:bg-emerald-700 hover:text-white focus-visible:outline-offset-1; }
     .slot-terisi { @apply border-rose-100 bg-rose-50 text-rose-800; }

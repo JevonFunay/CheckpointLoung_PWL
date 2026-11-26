@@ -1,7 +1,7 @@
 <dl class="grid gap-x-6 gap-y-5 sm:grid-cols-2">
     <div>
         <dt class="text-sm text-slate-600">Ruangan</dt>
-        <dd class="mt-1 font-semibold">{{ $ruangan->kode }} · {{ $ruangan->tipeRuangan->nama }}</dd>
+        <dd class="mt-1 font-semibold">{{ $ruangan->namaTampilan($admin ?? false) }}</dd>
     </div>
     <div>
         <dt class="text-sm text-slate-600">Tanggal mulai</dt>
@@ -9,11 +9,18 @@
     </div>
     <div>
         <dt class="text-sm text-slate-600">Jam mulai–selesai</dt>
-        <dd class="mt-1 font-semibold">{{ $mulai->format('H:i') }}–{{ $selesai->format($mulai->isSameDay($selesai) ? 'H:i' : 'd/m/Y, H:i') }} WIB</dd>
+        <dd class="mt-1 font-semibold">{{ $mulai->format('H:i') }} - {{ $selesai->format('H:i') }} WIB</dd>
+        @unless ($mulai->isSameDay($selesai))
+            <dd class="text-sm text-slate-600">Selesai {{ $selesai->format('d/m/Y') }}</dd>
+        @endunless
     </div>
     <div>
         <dt class="text-sm text-slate-600">Durasi</dt>
-        <dd class="mt-1 font-semibold">{{ $durasi }} jam</dd>
+        @if ($ubahDurasi ?? false)
+            @include('reservasi.atur-durasi')
+        @else
+            <dd class="mt-1 font-semibold">{{ \App\Support\JadwalRuangan::teksDurasi($durasiMenit) }}</dd>
+        @endif
     </div>
     <div>
         <dt class="text-sm text-slate-600">Tarif per jam</dt>

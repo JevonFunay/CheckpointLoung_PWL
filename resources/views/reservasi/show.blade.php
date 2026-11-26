@@ -18,7 +18,7 @@
                 'ruangan' => $reservasi->ruangan,
                 'mulai' => $reservasi->mulai,
                 'selesai' => $reservasi->selesai,
-                'durasi' => (int) $reservasi->mulai->diffInHours($reservasi->selesai),
+                'durasiMenit' => (int) $reservasi->mulai->diffInMinutes($reservasi->selesai),
                 'harga' => $reservasi->harga_per_jam,
                 'total' => $reservasi->total_harga,
             ])
