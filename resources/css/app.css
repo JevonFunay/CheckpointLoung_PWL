@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    body { @apply bg-slate-50 text-slate-900 antialiased; }
+    :focus-visible { @apply outline outline-2 outline-offset-4 outline-indigo-600; }
+}
+
+@layer components {
+    .wadah { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+    .panel { @apply rounded-2xl border border-slate-200 bg-white shadow-sm; }
+    .judul-halaman { @apply text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl; }
+    .judul-bagian { @apply text-2xl font-bold tracking-tight text-slate-950; }
+    .tombol { @apply inline-flex min-h-11 items-center justify-center rounded-lg border px-4 py-2 text-sm font-semibold transition-colors; }
+    .tombol-utama { @apply border-indigo-700 bg-indigo-700 text-white hover:border-indigo-800 hover:bg-indigo-800; }
+    .tombol-putih { @apply border-slate-300 bg-white text-slate-800 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-800; }
+    .tombol-bahaya { @apply border-red-200 bg-white text-red-800 hover:border-red-300 hover:bg-red-50; }
+    .tautan { @apply font-semibold text-indigo-700 decoration-2 underline-offset-4 hover:underline; }
+    .tautan-nav { @apply inline-flex min-h-10 items-center whitespace-nowrap rounded-lg px-3 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-950; }
+    .tautan-nav[aria-current="page"] { @apply bg-indigo-50 text-indigo-800; }
+    .label { @apply mb-1.5 block text-sm font-semibold text-slate-800; }
+    .isian { @apply block min-h-11 w-full rounded-lg border-slate-300 bg-white px-3 py-2 text-base shadow-sm focus:border-indigo-600 focus:ring-indigo-600; }
+    .isian[aria-invalid="true"] { @apply border-red-500; }
+    .lencana { @apply inline-flex items-center whitespace-nowrap rounded-md px-2.5 py-1 text-sm font-semibold; }
+    .lencana-aktif { @apply bg-emerald-50 text-emerald-800; }
+    .lencana-nonaktif { @apply bg-slate-100 text-slate-700; }
+    .tabel { @apply w-full divide-y divide-slate-200 text-left text-sm; }
+    .tabel thead { @apply bg-slate-100/70 font-semibold text-slate-700; }
+    .tabel tbody { @apply divide-y divide-slate-100; }
+    .tabel th, .tabel td { @apply px-4 py-3.5; }
+    .jadwal-ruangan { @apply border-separate border-spacing-0; }
+    .jadwal-ruangan th, .jadwal-ruangan td { @apply border-b border-r border-slate-200 px-3 py-2; }
+    .jadwal-ruangan thead th { @apply sticky top-0 z-20 bg-slate-100 py-3 text-slate-700; }
+    .jadwal-ruangan .kolom-jam { @apply sticky left-0 z-10 bg-white; }
+    .jadwal-ruangan thead .kolom-jam { @apply z-30 bg-slate-100; }
+    .jadwal-ruangan tbody tr:nth-child(even) :is(th, td) { @apply bg-slate-50; }
+    .jadwal-ruangan tr[id] { @apply scroll-mt-24; }
+    .jadwal-ruangan th:last-child, .jadwal-ruangan td:last-child { @apply border-r-0; }
+    .jadwal-ruangan tbody tr:last-child :is(th, td) { @apply border-b-0; }
+    .slot-jadwal { @apply flex min-h-10 items-center justify-center whitespace-nowrap rounded-md border px-2 py-1 font-semibold; }
+    .slot-tersedia { @apply border-emerald-200 bg-emerald-50 text-emerald-800; }
+    a.slot-tersedia { @apply transition-colors hover:border-emerald-700 hover:bg-emerald-700 hover:text-white focus-visible:outline-offset-1; }
+    .slot-terisi { @apply border-rose-100 bg-rose-50 text-rose-800; }
+}
+
+.hero-lounge {
+    background-image: linear-gradient(90deg, #0b1024 5%, rgb(11 16 36 / 90%) 29%, rgb(11 16 36 / 23%) 68%, rgb(11 16 36 / 10%)), url('../images/lounge.webp');
+    background-position: center, center 55%;
+    background-size: cover;
+}
+
+@media (max-width: 639px) {
+    .hero-lounge {
+        background-image: linear-gradient(0deg, #0b1024 0%, rgb(11 16 36 / 86%) 48%, rgb(11 16 36 / 12%) 100%), url('../images/lounge.webp');
+        background-position: center, 64% top;
+    }
+}
