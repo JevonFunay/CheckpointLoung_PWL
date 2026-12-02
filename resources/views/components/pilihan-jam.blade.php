@@ -3,18 +3,14 @@
 @php
     $mulai = $jadwal['mulai'];
     $rentang = $mulai->format('H:i').' - '.$jadwal['selesai']->format('H:i');
-    $pesanan = $jadwal['terisi'][$ruangan->id];
 @endphp
 
-@if ($pesanan)
+@if ($jadwal['terisi'][$ruangan->id])
     <span class="slot-jadwal slot-terisi">
         @if ($tampilJam)
             <span>{{ $rentang }}</span>
         @endif
         <span>Terisi</span>
-        @if ($pesanan->mulai->minute !== 0 || $pesanan->selesai->minute !== 0)
-            <span class="whitespace-nowrap text-xs font-medium">{{ $pesanan->mulai->format('H:i') }} - {{ $pesanan->selesai->format('H:i') }}</span>
-        @endif
     </span>
 @elseif ($admin)
     <span class="slot-jadwal slot-tersedia">

@@ -80,36 +80,17 @@ class KatalogController extends Controller
 
     private function susunSlot(Collection $ruangan, CarbonImmutable $buka, CarbonImmutable $tutup, CarbonImmutable $sekarang): array
     {
-        $jamMulai = [];
-        for ($jam = $buka; $jam->lessThan($tutup); $jam = $jam->addHour()) {
-            $jamMulai[$jam->timestamp] = $jam;
-        }
-
-        // Tambahkan jam mulai saat ruangan kembali kosong di sela jam bulat.
-        $ruanganTambahan = [];
-        foreach ($ruangan as $ruang) {
-            foreach ($ruang->reservasi as $reservasi) {
-                $akhir = $reservasi->selesai;
-                if ($akhir->minute !== 0 && $akhir->greaterThan($buka) && $akhir->lessThan($tutup)) {
-                    $jamMulai[$akhir->timestamp] = $akhir;
-                    $ruanganTambahan[$akhir->timestamp][$ruang->id] = true;
-                }
-            }
-        }
-        ksort($jamMulai);
-
         $slot = [];
-        foreach ($jamMulai as $timestamp => $mulai) {
-            $selesai = $mulai->addHour();
-            if ($mulai->lessThanOrEqualTo($sekarang) || $selesai->greaterThan($tutup)) {
+        for ($mulai = $buka; $mulai->lessThan($tutup); $mulai = $mulai->addHour()) {
+            if ($mulai->lessThanOrEqualTo($sekarang)) {
                 continue;
             }
 
+            $selesai = $mulai->addHour();
             $terisi = $ruangan->mapWithKeys(fn (Ruangan $ruang) => [
-                $ruang->id => $ruang->reservasi->first(fn (Reservasi $pesanan) => $pesanan->tumpangTindih($mulai, $selesai)),
+                $ruang->id => $ruang->reservasi->contains(fn (Reservasi $pesanan) => $pesanan->tumpangTindih($mulai, $selesai)),
             ]);
-            $tambahan = $ruanganTambahan[$timestamp] ?? null;
-            $slot[] = compact('mulai', 'selesai', 'terisi', 'tambahan');
+            $slot[] = compact('mulai', 'selesai', 'terisi');
         }
 
         return $slot;

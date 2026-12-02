@@ -53,39 +53,37 @@ class AlurReservasiTest extends TestCase
         $this->get($urlSlot)->assertRedirect(route('login'));
     }
 
-    public function test_jadwal_menyesuaikan_slot_setelah_reservasi_satu_setengah_jam_lintas_hari(): void
+    public function test_jadwal_jam_bulat_tetap_memperhitungkan_reservasi_lama_setengah_jam(): void
     {
         $ruangan = $this->ruangan();
-        $this->actingAs(User::factory()->create());
-        $this->get($this->konfirmasi('23:00', durasi: 1.5))->assertOk()
-            ->assertSee('23:00 - 00:30 WIB')->assertSee('1 jam 30 menit')->assertSee('Rp42.000');
-
-        $this->post(route('reservasi.store', $ruangan), [
-            ...$this->dataPemesanan('23:00'), 'durasi' => '1.5',
-        ])->assertSessionHasNoErrors();
-        $reservasi = Reservasi::sole();
-        $this->assertDatabaseHas('reservasi', [
-            'id' => $reservasi->id,
+        $pelanggan = User::factory()->create();
+        $this->actingAs($pelanggan);
+        $reservasi = $pelanggan->reservasi()->create([
+            'ruangan_id' => $ruangan->id,
+            'mulai' => '2030-06-20 23:00:00',
             'selesai' => '2030-06-21 00:30:00',
+            'harga_per_jam' => 28000,
             'total_harga' => 42000,
+            'status' => Reservasi::DIPESAN,
         ]);
 
         $urlJadwal = route('katalog', ['tanggal' => '2030-06-20', 'tipe_ruangan_id' => $ruangan->tipe_ruangan_id]);
-        $tautanSlotTambahan = route('reservasi.konfirmasi', [$ruangan, 'tanggal' => '2030-06-21', 'jam_mulai' => '00:30']);
         $this->get($urlJadwal)->assertOk()
-            ->assertSee('23:00 - 00:00')->assertDontSee('23:00 - 21/06')
-            ->assertSee('23:00 - 00:30')->assertSee('Terisi')
+            ->assertSee('23:00 - 00:00')->assertSee('Terisi')
+            ->assertDontSee('00:30 - 01:30')->assertDontSee('23:00 - 00:30')
             ->assertDontSee('Pilih Duo Booth,')->assertDontSee('Pilih Squad Room 1, 00:00 - 01:00 WIB')
             ->assertSee('Pilih Squad Room 2, 00:00 - 01:00 WIB')
-            ->assertSee('Pilih Squad Room 1, 00:30 - 01:30 WIB')->assertSee($tautanSlotTambahan)
-            ->assertDontSee('Pilih Squad Room 2, 00:30 - 01:30 WIB');
-        $this->get($tautanSlotTambahan)->assertOk()->assertSee('21/06/2030')->assertSee('00:30 - 01:30 WIB')
-            ->assertSee('Tambah durasi 30 menit')->assertSee('Rp28.000');
+            ->assertSee('Pilih Squad Room 1, 01:00 - 02:00 WIB');
+        $this->get(route('reservasi.show', $reservasi))->assertOk()
+            ->assertSee('23:00 - 00:30 WIB')->assertSee('1 jam 30 menit')->assertSee('Rp42.000');
+        $this->post(route('reservasi.store', $ruangan), [
+            ...$this->dataPemesanan('00:00'), 'tanggal' => '2030-06-21', 'durasi' => 1,
+        ])->assertSessionHasErrors('ruangan');
 
         $this->patch(route('reservasi.batalkan', $reservasi))->assertSessionHasNoErrors();
         $this->get($urlJadwal)->assertOk()
             ->assertSee('Pilih Squad Room 1, 00:00 - 01:00 WIB')
-            ->assertDontSee('Pilih Squad Room 1, 00:30 - 01:30 WIB');
+            ->assertDontSee('00:30 - 01:30');
     }
 
     public function test_jadwal_dan_reservasi_mengikuti_jam_operasional(): void
@@ -101,9 +99,9 @@ class AlurReservasiTest extends TestCase
             $this->post($urlSimpan, [...$this->dataPemesanan($jam), 'tanggal' => $tanggal])
                 ->assertSessionHasErrors('jam_mulai');
         }
-        $this->post($urlSimpan, [...$this->dataPemesanan('02:00'), 'tanggal' => $tanggal, 'durasi' => '1.5'])
+        $this->post($urlSimpan, [...$this->dataPemesanan('02:00'), 'tanggal' => $tanggal, 'durasi' => 2])
             ->assertSessionHasErrors('durasi');
-        $this->get(route('reservasi.konfirmasi', [$this->ruangan(), 'tanggal' => $tanggal, 'jam_mulai' => '02:00', 'durasi' => '1.5']))
+        $this->get(route('reservasi.konfirmasi', [$this->ruangan(), 'tanggal' => $tanggal, 'jam_mulai' => '02:00', 'durasi' => 2]))
             ->assertOk()->assertSee('Pesanan harus selesai paling lambat pukul 03:00 WIB.')
             ->assertSee('disabled>Konfirmasi reservasi', false);
         $this->post($urlSimpan, [...$this->dataPemesanan('02:00'), 'tanggal' => $tanggal, 'durasi' => 1])
@@ -153,8 +151,8 @@ class AlurReservasiTest extends TestCase
 
         $this->actingAs($pelanggan)->get($durasiDuaJam)->assertOk()
             ->assertSee('13:00 - 15:00 WIB')->assertSee('Rp56.000')
+            ->assertSee('Tambah durasi 1 jam')->assertSee($durasiTigaJam)
             ->assertDontSee('Durasi ini bentrok')->assertDontSee('disabled>Konfirmasi reservasi', false);
-        $this->get($this->konfirmasi('13:00', durasi: 2.5))->assertOk()->assertSee($durasiTigaJam);
         $this->get($durasiTigaJam)->assertOk()
             ->assertSee('13:00 - 16:00 WIB')->assertSee('Rp84.000')
             ->assertSee('Durasi ini bentrok dengan reservasi yang mulai pukul 15:00 WIB.')
@@ -306,15 +304,18 @@ class AlurReservasiTest extends TestCase
         $this->assertSame('dipesan', $reservasi->refresh()->status);
     }
 
-    public function test_validasi_menolak_waktu_lewat_durasi_di_luar_kelipatan_dan_ruangan_nonaktif(): void
+    public function test_validasi_menolak_jam_tidak_sah_durasi_nonbulat_dan_ruangan_nonaktif(): void
     {
         $this->actingAs(User::factory()->create());
         $ruangan = $this->ruangan();
         $urlSimpan = route('reservasi.store', $ruangan);
 
-        $this->get(route('katalog.tersedia', $this->jadwal('09:59')))->assertSessionHasErrors('jam_mulai');
-        $this->post($urlSimpan, $this->dataPemesanan('09:59'))->assertSessionHasErrors('jam_mulai');
-        foreach (['1.25', 0, -1, PHP_INT_MAX] as $durasi) {
+        $this->get(route('katalog.tersedia', $this->jadwal('09:00')))->assertSessionHasErrors('jam_mulai');
+        $this->post($urlSimpan, $this->dataPemesanan('09:00'))->assertSessionHasErrors('jam_mulai');
+        $this->get($this->konfirmasi('15:30'))->assertSessionHasErrors('jam_mulai');
+        $this->post($urlSimpan, $this->dataPemesanan('15:30'))->assertSessionHasErrors('jam_mulai');
+        $this->get($this->konfirmasi(durasi: 1.5))->assertSessionHasErrors('durasi');
+        foreach (['1.5', 0, -1, PHP_INT_MAX] as $durasi) {
             $this->post($urlSimpan, [...$this->dataPemesanan(), 'durasi' => $durasi])->assertSessionHasErrors('durasi');
         }
 
@@ -328,9 +329,9 @@ class AlurReservasiTest extends TestCase
     public function test_reservasi_boleh_lewat_tengah_malam_dan_tidak_bisa_dibatalkan_setelah_mulai(): void
     {
         $this->actingAs(User::factory()->create());
-        $this->post(route('reservasi.store', $this->ruangan()), $this->dataPemesanan('23:15'))->assertSessionHasNoErrors();
+        $this->post(route('reservasi.store', $this->ruangan()), $this->dataPemesanan('23:00'))->assertSessionHasNoErrors();
         $reservasi = Reservasi::sole();
-        $this->assertSame('2030-06-21 01:15:00', $reservasi->selesai->format('Y-m-d H:i:s'));
+        $this->assertSame('2030-06-21 01:00:00', $reservasi->selesai->format('Y-m-d H:i:s'));
 
         $this->travelTo($reservasi->mulai);
         $this->patch(route('reservasi.batalkan', $reservasi))->assertSessionHasErrors('status');

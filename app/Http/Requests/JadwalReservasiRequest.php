@@ -22,8 +22,16 @@ class JadwalReservasiRequest extends FormRequest
     {
         return [
             'tanggal' => ['required', 'date_format:Y-m-d'],
-            'jam_mulai' => ['required', 'date_format:H:i'],
+            'jam_mulai' => ['bail', 'required', 'date_format:H:i', 'regex:/^[0-9]{2}:00$/'],
             'durasi' => JadwalRuangan::aturanDurasi(),
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'jam_mulai.regex' => 'Pilih jam mulai pada menit 00, misalnya 19:00.',
+            'durasi.integer' => 'Pilih durasi dalam kelipatan 1 jam.',
         ];
     }
 
@@ -32,7 +40,7 @@ class JadwalReservasiRequest extends FormRequest
     {
         $data = $this->validated();
         $mulai = CarbonImmutable::createFromFormat('!Y-m-d H:i', $data['tanggal'].' '.$data['jam_mulai'], config('app.timezone'));
-        $durasiMenit = (int) ((float) $data['durasi'] * 60);
+        $durasiMenit = (int) $data['durasi'] * 60;
 
         if (! $mulai->isFuture()) {
             throw ValidationException::withMessages(['jam_mulai' => 'Pilih tanggal dan jam mulai yang masih akan datang.'])

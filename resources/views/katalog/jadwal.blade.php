@@ -44,16 +44,11 @@
                     </thead>
                     <tbody>
                         @foreach ($slot as $jadwal)
-                            @continue($jadwal['tambahan'] && $kelompok->only(array_keys($jadwal['tambahan']))->isEmpty())
                             <tr>
                                 <th scope="row" class="whitespace-nowrap font-semibold">{{ $jadwal['mulai']->format('H:i') }} - {{ $jadwal['selesai']->format('H:i') }}</th>
                                 @foreach ($kelompok as $ruang)
                                     <td>
-                                        @if ($jadwal['tambahan'] === null || isset($jadwal['tambahan'][$ruang->id]))
-                                            <x-pilihan-jam :jadwal="$jadwal" :ruangan="$ruang" :nama="$namaRuangan[$ruang->id]" :admin="$admin" />
-                                        @else
-                                            <span class="block text-center text-slate-500" aria-hidden="true">—</span>
-                                        @endif
+                                        <x-pilihan-jam :jadwal="$jadwal" :ruangan="$ruang" :nama="$namaRuangan[$ruang->id]" :admin="$admin" />
                                     </td>
                                 @endforeach
                             </tr>
@@ -70,7 +65,6 @@
                     <p class="mt-1 text-sm font-medium text-indigo-800">Rp{{ number_format($ruang->tipeRuangan->harga_per_jam, 0, ',', '.') }}/jam</p>
                     <ul class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                         @foreach ($slot as $jadwal)
-                            @continue($jadwal['tambahan'] && ! isset($jadwal['tambahan'][$ruang->id]))
                             <li>
                                 <x-pilihan-jam :jadwal="$jadwal" :ruangan="$ruang" :nama="$namaRuangan[$ruang->id]" :admin="$admin" tampil-jam />
                             </li>

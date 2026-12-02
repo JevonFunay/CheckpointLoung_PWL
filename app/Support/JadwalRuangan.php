@@ -43,7 +43,7 @@ class JadwalRuangan
 
     public static function aturanDurasi(): array
     {
-        return ['bail', 'required', 'numeric', 'min:1', 'max:'.self::DURASI_MAKSIMAL, 'multiple_of:0.5'];
+        return ['bail', 'required', 'integer', 'min:1', 'max:'.self::DURASI_MAKSIMAL];
     }
 
     public static function teksDurasi(int $menit): string

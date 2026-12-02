@@ -11,7 +11,6 @@ return [
     'exists' => ':Attribute yang dipilih tidak tersedia.',
     'integer' => ':Attribute harus berupa bilangan bulat.',
     'numeric' => ':Attribute harus berupa angka.',
-    'multiple_of' => ':Attribute harus bertambah dalam kelipatan 30 menit.',
     'lowercase' => ':Attribute harus menggunakan huruf kecil.',
     'max' => ['numeric' => ':Attribute maksimal :max.', 'string' => ':Attribute maksimal :max karakter.'],
     'min' => ['numeric' => ':Attribute minimal :min.', 'string' => ':Attribute minimal :min karakter.'],
