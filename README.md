@@ -2,9 +2,11 @@
 
 Aplikasi tugas kelompok PWL untuk memesan ruangan fisik dan bermain di tempat. Proyek memakai Laravel 12, Blade, Eloquent, Breeze untuk alur autentikasi, serta Tailwind dan Vite seperti di praktikum.
 
-## Menjalankan di Mac
+## Menjalankan Secara Lokal (XAMPP / MySQL)
 
-Buka folder proyek di VS Code dan jalankan perintah berikut di terminal terintegrasi. Gunakan PHP 8.4 atau lebih baru dengan `pdo_sqlite`, Composer 2, dan Node.js 22.12 atau lebih baru. Jika memakai Herd Lite dan perintah `php` belum ditemukan, jalankan `export PATH="$HOME/.config/herd-lite/bin:$PATH"` di terminal yang akan menjalankan PHP.
+Buka folder proyek di VS Code dan jalankan perintah berikut di terminal terintegrasi. Gunakan PHP 8.4 atau lebih baru dengan `pdo_mysql` (dan `pdo_sqlite` untuk pengujian), Composer 2, Node.js 22.12 atau lebih baru, serta MySQL (misalnya lewat XAMPP).
+
+Sebelum migrasi, nyalakan **MySQL** di XAMPP lalu buat database baru bernama `rental-ps` di phpMyAdmin (`http://localhost/phpmyadmin`).
 
 Untuk penyiapan pertama:
 
@@ -12,14 +14,13 @@ Untuk penyiapan pertama:
 composer install
 test -f .env || cp .env.example .env
 php artisan key:generate
-touch database/database.sqlite
 php artisan migrate --seed
 npm ci
 ```
 
 Jalankan `php artisan serve --host=127.0.0.1 --port=8000` di terminal pertama dan `npm run dev` di terminal kedua. Buka [aplikasi lokal](http://127.0.0.1:8000). Untuk memakai CSS hasil build, jalankan `npm run build` sekali dan jalankan server Laravel saja.
 
-SQLite memakai `database/database.sqlite` secara bawaan. Seeder membuat tujuh tipe, delapan ruangan fisik, serta dua akun demo di lingkungan lokal dan pengujian. Pada penggunaan berikutnya, `php artisan migrate --seed` dapat dijalankan kembali tanpa mereset tabel. Buat `APP_KEY` sekali pada penyiapan pertama.
+Secara bawaan `.env.example` memakai MySQL (`DB_DATABASE=rental-ps`, `DB_USERNAME=root`, `DB_PASSWORD=` kosong). Sesuaikan `.env` jika username, password, atau port MySQL berbeda. Seeder membuat tujuh tipe, delapan ruangan fisik, serta dua akun demo di lingkungan lokal dan pengujian. Pada penggunaan berikutnya, `php artisan migrate --seed` dapat dijalankan kembali tanpa mereset tabel. Buat `APP_KEY` sekali pada penyiapan pertama.
 
 ## Akun demo lokal
 
